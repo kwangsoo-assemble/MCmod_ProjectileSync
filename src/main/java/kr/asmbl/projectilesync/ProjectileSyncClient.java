@@ -64,7 +64,12 @@ public final class ProjectileSyncClient implements ClientModInitializer {
             return;
         }
         e.setPos(p.x(), p.y(), p.z());
-        // 이전 위치도 옮겨야 맞추는 순간 한 프레임 동안 긴 꼬리가 그려지지 않는다
+        // 바닐라 Projectile.updateRotation 과 같은 식 · 다만 lerp 없이 바로 — 바닐라는 틱마다 20% 만 따라가
+        // 잘린 속도로 틀어진 머리가 몇 틱에 걸쳐 돌아오는 것이 «휨» 으로 보인다
+        double h = Math.sqrt(p.vx() * p.vx() + p.vz() * p.vz());
+        e.setXRot((float) (Math.atan2(p.vy(), h) * (180.0 / Math.PI)));
+        e.setYRot((float) (Math.atan2(p.vx(), p.vz()) * (180.0 / Math.PI)));
+        // 이전 위치 · 회전도 옮겨야 맞추는 순간 한 프레임 동안 긴 꼬리 · 도는 모습이 그려지지 않는다
         e.setOldPosAndRot();
         // 바닐라 속도 패킷이 부르는 바로 그 길 — 화살의 «박힘» · 수명 정리도 바닐라와 같게 탄다
         e.lerpMotion(p.vx(), p.vy(), p.vz());
